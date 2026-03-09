@@ -1,0 +1,107 @@
+BUILDENGINE v1.0.0 — QUICK REFERENCE
+=====================================
+ATLAS (Team Brain) | Build Protocol v1.0
+=========================================
+
+== COMMANDS ==
+
+build     Full 9-phase Build Protocol pipeline
+audit     Phase 2 only — tool audit
+gates     Phase 7 only — quality gate validation
+resume    Resume interrupted build session
+report    Regenerate Phase 8 build report
+status    Show session status
+list      List recent build sessions
+
+== QUICK EXAMPLES ==
+
+# Build from name
+python buildengine.py build --project MyTool --description "Does X"
+
+# Build from Synapse request
+python buildengine.py build --spec TOOL_REQUEST_MyTool.json
+
+# Dry run (no DB write)
+python buildengine.py build --project MyTool --dry-run
+
+# Validate gates
+python buildengine.py gates --project-dir ./MyTool
+
+# Tool audit
+python buildengine.py audit --project-dir ./MyTool
+
+# Resume
+python buildengine.py resume --session <SESSION-ID>
+
+# List recent
+python buildengine.py list --limit 10
+
+# Filter by status
+python buildengine.py list --status PARTIAL
+
+== 9 PHASES ==
+
+0: Existing Solutions Recon
+1: Build Coverage Plan → BUILD_COVERAGE_PLAN.md
+2: Tool Audit          → BUILD_AUDIT.md
+3: Architecture Design → ARCHITECTURE.md
+4: Implementation Dispatch → BUILD_DISPATCH.md
+5: Testing Dispatch    → BugHuntEngine commands
+6: Documentation check
+7: Quality Gates (6 Holy Grail gates)
+8: Build Report        → BUILD_REPORT.md
+9: Deployment (git + GitHub + Synapse)
+
+== 6 QUALITY GATES ==
+
+TEST     — 10+ test functions, main executes
+DOCS     — README.md 400+ lines, 4 sections
+EXAMPLES — EXAMPLES.md 10+ code examples
+ERRORS   — 3+ error handling patterns
+QUALITY  — 100+ LOC, 4+ quality markers
+BRANDING — branding/BRANDING_PROMPTS.md exists
+
+== PYTHON API ==
+
+from buildengine import BuildSpec, BuildPipeline, QualityGateChecker
+from pathlib import Path
+
+# Run pipeline
+spec = BuildSpec(project_name="MyTool", description="...")
+pipeline = BuildPipeline()
+session = pipeline.run_build(spec, agent="ATLAS", output_dir=Path("./MyTool"))
+
+# Check gates only
+checker = QualityGateChecker()
+results = checker.check_all(Path("./MyTool"), spec)
+
+== SPEC JSON FORMAT ==
+
+{
+  "tool_name": "MyTool",
+  "description": "...",
+  "github_publish": false,
+  "private_tool": true,
+  "tech_stack": "Python stdlib",
+  "dependencies": ["SubAgentForge"]
+}
+
+== DB LOCATION ==
+
+~/.buildengine/buildengine.db
+
+Tables: build_sessions, phase_results, gate_results, tool_audit_entries
+
+== EXIT CODES ==
+
+0 = Success / all gates pass
+1 = Gate failure / session not found
+2 = Input error
+130 = Interrupted (Ctrl+C)
+
+== SUITE POSITION ==
+
+MREngine → HunterEngine → BrainstormEngine → BugHuntEngine → BuildEngine (5/5)
+
+For the Maximum Benefit of Life.
+One World. One Family. One Love. 🔆⚒️🔗

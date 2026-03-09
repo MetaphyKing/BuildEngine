@@ -1,0 +1,2 @@
+# BuildEngine — zero external dependencies
+# Python 3.10+ required (stdlib only: argparse, sqlite3, json, pathlib, subprocess, uuid, re, io, os, sys, textwrap, datetime, urllib)
